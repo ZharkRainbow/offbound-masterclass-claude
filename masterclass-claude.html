@@ -1,0 +1,1324 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Masterclass Claude — Plan de tournage</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='%231F78FF'/><stop offset='1' stop-color='%236FA8FF'/></linearGradient></defs><rect width='40' height='40' rx='9' fill='url(%23g)'/><rect x='6' y='8' width='4.5' height='24' rx='2.25' fill='white'/><rect x='14' y='8' width='4.5' height='24' rx='2.25' fill='white'/><rect x='22' y='13' width='12' height='4' rx='2' fill='white'/><rect x='22' y='20.5' width='8' height='4' rx='2' fill='white'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800;900&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --primary: #1F78FF;
+    --primary-hover: #0F6CFF;
+    --primary-soft: #E8F1FF;
+    --primary-glow: rgba(31, 120, 255, 0.12);
+    --sky: #38BDF8;
+    --purple: #A855F7;
+    --ink: #23262E;
+    --ink-soft: #737884;
+    --muted: #F1F5F9;
+    --border: #E2E8F0;
+    --bg: #FAFAFB;
+    --white: #FFFFFF;
+    --shadow-soft: 0 2px 8px hsla(220, 9%, 15%, .08);
+    --shadow-medium: 0 4px 24px hsla(220, 9%, 15%, .12);
+    --radius-sm: 6px;
+    --radius: 12px;
+    --radius-lg: 16px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-size: 15px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+  }
+
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(to right, rgba(226, 232, 240, .5) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(226, 232, 240, .5) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 60% 40% at 20% 10%, rgba(31, 120, 255, .10), transparent 70%),
+      radial-gradient(ellipse 50% 35% at 85% 50%, rgba(168, 85, 247, .06), transparent 70%),
+      radial-gradient(ellipse 55% 40% at 50% 95%, rgba(31, 120, 255, .07), transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .page {
+    position: relative;
+    z-index: 1;
+    max-width: 980px;
+    margin: 0 auto;
+    padding: 64px 40px 96px;
+  }
+
+  /* HEADER */
+  .header {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    padding-bottom: 24px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 56px;
+  }
+  .header .mark {
+    width: 56px; height: 56px;
+    display: grid; place-items: center;
+    box-shadow: 0 6px 18px -6px rgba(31, 120, 255, .45);
+    border-radius: var(--radius);
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+  .header .mark img { width: 100%; height: 100%; display: block; }
+  .header .crumb {
+    font-family: 'Outfit', sans-serif;
+    font-size: 12px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    font-weight: 700;
+  }
+  .header .crumb strong { color: var(--ink); }
+  .header .meta {
+    margin-left: auto;
+    font-size: 11px;
+    color: var(--ink-soft);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    text-align: right;
+  }
+  .header .meta span { display: block; }
+
+  /* DOC TITLE */
+  .doc-title {
+    margin-bottom: 64px;
+  }
+  .doc-title .kicker {
+    font-size: 11px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--primary);
+    font-weight: 700;
+    margin-bottom: 16px;
+  }
+  .doc-title h1 {
+    font-family: 'Outfit', sans-serif;
+    font-weight: 900;
+    font-size: 56px;
+    line-height: 1;
+    letter-spacing: -0.03em;
+    margin-bottom: 20px;
+  }
+  .doc-title h1 .accent { color: var(--primary); }
+  .doc-title p.lead {
+    max-width: 640px;
+    font-size: 16px;
+    color: var(--ink-soft);
+  }
+
+  /* SUMMARY BAR */
+  .summary-bar {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 56px;
+  }
+  .summary-bar .cell {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+  }
+  .summary-bar .cell .label {
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    font-weight: 600;
+    margin-bottom: 8px;
+  }
+  .summary-bar .cell .value {
+    font-family: 'Outfit', sans-serif;
+    font-size: 24px;
+    font-weight: 800;
+    color: var(--ink);
+    letter-spacing: -0.01em;
+  }
+  .summary-bar .cell .value small {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink-soft);
+    margin-left: 4px;
+  }
+
+  /* INTRO BLOCK */
+  .intro-block {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 32px 36px;
+    margin-bottom: 56px;
+    box-shadow: var(--shadow-soft);
+  }
+  .intro-block h2 {
+    font-family: 'Outfit', sans-serif;
+    font-weight: 800;
+    font-size: 22px;
+    margin-bottom: 16px;
+    letter-spacing: -0.01em;
+  }
+  .intro-block p {
+    color: var(--ink-soft);
+    margin-bottom: 10px;
+  }
+  .intro-block p:last-child { margin-bottom: 0; }
+
+  /* LEVEL ACCORDION */
+  .levels {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  details.level {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    transition: box-shadow .2s ease, border-color .2s ease;
+  }
+  details.level[open] {
+    box-shadow: var(--shadow-medium);
+    border-color: rgba(31, 120, 255, 0.25);
+  }
+  details.level summary {
+    list-style: none;
+    cursor: pointer;
+    padding: 24px 28px;
+    display: grid;
+    grid-template-columns: auto 1fr auto auto auto;
+    gap: 16px;
+    align-items: center;
+    user-select: none;
+  }
+  details.level summary::-webkit-details-marker { display: none; }
+
+  .level-num {
+    width: 44px; height: 44px;
+    border-radius: 10px;
+    background: var(--primary-soft);
+    color: var(--primary);
+    display: grid; place-items: center;
+    font-family: 'Outfit', sans-serif;
+    font-weight: 800;
+    font-size: 18px;
+    letter-spacing: -0.01em;
+  }
+  details.level[open] .level-num {
+    background: var(--primary);
+    color: var(--white);
+  }
+  .level-title {
+    font-family: 'Outfit', sans-serif;
+    font-weight: 700;
+    font-size: 19px;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+  }
+  .level-duration {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--ink-soft);
+    padding: 4px 10px;
+    background: var(--muted);
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  .chevron {
+    width: 24px; height: 24px;
+    display: grid; place-items: center;
+    color: var(--ink-soft);
+    transition: transform .25s ease;
+  }
+  details.level[open] .chevron { transform: rotate(180deg); color: var(--primary); }
+  .chevron svg { width: 16px; height: 16px; }
+
+  /* EDIT BUTTON */
+  .edit-btn {
+    width: 32px; height: 32px;
+    border: 1px solid var(--border);
+    background: var(--white);
+    border-radius: 8px;
+    display: grid; place-items: center;
+    color: var(--ink-soft);
+    cursor: pointer;
+    transition: all .15s ease;
+    flex-shrink: 0;
+    padding: 0;
+  }
+  .edit-btn:hover {
+    border-color: var(--primary);
+    color: var(--primary);
+    transform: translateY(-1px);
+  }
+  .edit-btn.saving {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: white;
+    box-shadow: 0 4px 12px -4px rgba(31, 120, 255, .5);
+  }
+  .edit-btn svg { width: 14px; height: 14px; pointer-events: none; }
+  .edit-btn .icon-save { display: none; }
+  .edit-btn.saving .icon-edit { display: none; }
+  .edit-btn.saving .icon-save { display: block; }
+
+  /* EDIT MODE STATE */
+  .body-inner.editing {
+    outline: 2px dashed var(--primary);
+    outline-offset: 14px;
+    border-radius: 8px;
+    background: rgba(232, 241, 255, 0.22);
+  }
+  .body-inner.editing :focus { outline: none; }
+
+  .save-indicator {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    background: var(--ink);
+    color: var(--white);
+    padding: 10px 18px;
+    border-radius: var(--radius);
+    font-family: 'Outfit', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    box-shadow: var(--shadow-medium);
+    opacity: 0;
+    transform: translateY(10px);
+    transition: all .25s ease;
+    pointer-events: none;
+    z-index: 100;
+  }
+  .save-indicator.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .level-body {
+    padding: 0 28px 28px 28px;
+    border-top: 1px solid var(--border);
+    margin-top: -1px;
+  }
+  .level-body .body-inner {
+    padding-top: 24px;
+  }
+
+  .block {
+    margin-bottom: 24px;
+  }
+  .block:last-child { margin-bottom: 0; }
+  .block-label {
+    font-family: 'Outfit', sans-serif;
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--primary);
+    font-weight: 700;
+    margin-bottom: 10px;
+  }
+  .block ul {
+    list-style: none;
+    padding: 0;
+  }
+  .block ul li {
+    position: relative;
+    padding-left: 22px;
+    margin-bottom: 8px;
+    color: var(--ink);
+  }
+  .block ul li:last-child { margin-bottom: 0; }
+  .block ul li::before {
+    content: "";
+    position: absolute;
+    left: 6px;
+    top: 11px;
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--primary);
+  }
+  .block ul li strong { font-weight: 600; }
+  .block p {
+    color: var(--ink-soft);
+  }
+
+  .callout {
+    background: var(--primary-soft);
+    border-left: 3px solid var(--primary);
+    padding: 16px 20px;
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    font-size: 14px;
+    color: var(--ink);
+  }
+  .callout strong {
+    color: var(--primary);
+    font-weight: 700;
+  }
+
+  /* COMPARE GRID (3 colonnes empilées) */
+  .compare-intro {
+    font-size: 14.5px;
+    color: var(--ink-soft);
+    margin-bottom: 16px;
+  }
+  .compare-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+  }
+  .compare-card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 20px 20px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    transition: border-color .15s ease, box-shadow .15s ease, transform .15s ease;
+  }
+  .compare-card:hover {
+    border-color: rgba(31, 120, 255, 0.38);
+    box-shadow: var(--shadow-soft);
+    transform: translateY(-2px);
+  }
+  .compare-card .kick {
+    font-family: 'Outfit', sans-serif;
+    font-size: 10.5px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--primary);
+    font-weight: 700;
+  }
+  .compare-card h4 {
+    font-family: 'Outfit', sans-serif;
+    font-size: 17px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+    line-height: 1.22;
+    margin: 0;
+  }
+  .compare-card .body-text {
+    font-size: 13.5px;
+    color: var(--ink-soft);
+    line-height: 1.55;
+  }
+  .compare-card .verdict {
+    margin-top: auto;
+    padding-top: 12px;
+    border-top: 1px dashed var(--border);
+    font-size: 12.5px;
+    color: var(--ink);
+    font-weight: 500;
+    line-height: 1.5;
+  }
+  .compare-card .verdict::before {
+    content: "Verdict · ";
+    color: var(--primary);
+    font-weight: 800;
+    letter-spacing: 0.02em;
+  }
+  .compare-conclusion {
+    margin-top: 18px;
+    padding: 14px 18px;
+    background: var(--muted);
+    border-radius: var(--radius-sm);
+    font-size: 14px;
+    color: var(--ink);
+    line-height: 1.55;
+  }
+  .compare-conclusion strong {
+    color: var(--primary);
+    font-weight: 700;
+  }
+
+  @media (max-width: 820px) {
+    .compare-grid { grid-template-columns: 1fr; gap: 10px; }
+  }
+
+  /* DEMO GRID — grille de cartes compactes pour listes denses */
+  .demo-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    margin-top: 4px;
+  }
+  .demo-grid.cols-3 { grid-template-columns: repeat(3, 1fr); }
+  .demo-grid.cols-4 { grid-template-columns: repeat(4, 1fr); }
+  .demo-card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 14px 16px 15px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    transition: border-color .15s ease, transform .15s ease;
+  }
+  .demo-card:hover {
+    border-color: rgba(31, 120, 255, 0.28);
+    transform: translateY(-1px);
+  }
+  .demo-card .demo-title {
+    font-family: 'Outfit', sans-serif;
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--primary);
+    line-height: 1.3;
+  }
+  .demo-card .demo-desc {
+    font-size: 13px;
+    color: var(--ink-soft);
+    line-height: 1.5;
+  }
+
+  /* STEP CARDS — pour processus séquentiels */
+  .step-cards {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-top: 4px;
+  }
+  .step-card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 16px 18px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .step-num {
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    background: var(--primary-soft);
+    color: var(--primary);
+    display: grid; place-items: center;
+    font-family: 'Outfit', sans-serif;
+    font-weight: 800;
+    font-size: 13px;
+    flex-shrink: 0;
+  }
+  .step-title {
+    font-family: 'Outfit', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1.3;
+  }
+  .step-desc {
+    font-size: 12.8px;
+    color: var(--ink-soft);
+    line-height: 1.5;
+  }
+
+  /* CHIP GRID — étiquettes compactes pour listes courtes */
+  .chip-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin-top: 4px;
+  }
+  .chip-grid.cols-2 { grid-template-columns: repeat(2, 1fr); }
+  .chip-grid.cols-3 { grid-template-columns: repeat(3, 1fr); }
+  .chip {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .chip-title {
+    font-family: 'Outfit', sans-serif;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .chip-desc {
+    font-size: 11.5px;
+    color: var(--ink-soft);
+    line-height: 1.4;
+  }
+
+  @media (max-width: 820px) {
+    .demo-grid, .demo-grid.cols-3, .demo-grid.cols-4 { grid-template-columns: 1fr; }
+    .step-cards { grid-template-columns: 1fr; }
+    .chip-grid, .chip-grid.cols-3 { grid-template-columns: repeat(2, 1fr); }
+  }
+
+  /* VIDEO LINK BANNER (Loom) */
+  .video-link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    background: linear-gradient(135deg, var(--primary-soft) 0%, rgba(168, 85, 247, 0.08) 100%);
+    border: 1px solid rgba(31, 120, 255, 0.22);
+    border-radius: var(--radius-sm);
+    padding: 14px 20px;
+    margin-bottom: 28px;
+  }
+  .video-link .left {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .video-link .play-icon {
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    background: var(--primary);
+    display: grid; place-items: center;
+    color: white;
+    flex-shrink: 0;
+    box-shadow: 0 4px 12px -4px rgba(31, 120, 255, .5);
+  }
+  .video-link .play-icon svg { width: 12px; height: 12px; margin-left: 2px; }
+  .video-link .label {
+    font-family: 'Outfit', sans-serif;
+    font-size: 11px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    font-weight: 700;
+    margin-bottom: 2px;
+  }
+  .video-link .platform {
+    font-family: 'Outfit', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .video-link a.btn {
+    font-family: 'Outfit', sans-serif;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--white);
+    background: var(--primary);
+    padding: 8px 14px;
+    border-radius: 8px;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    letter-spacing: 0.02em;
+    transition: background .15s ease, transform .15s ease;
+    white-space: nowrap;
+  }
+  .video-link a.btn:hover {
+    background: var(--primary-hover);
+    transform: translateY(-1px);
+  }
+  .video-link a.btn::after {
+    content: "↗";
+    font-size: 13px;
+  }
+
+  /* CODE BLOCKS */
+  .code-block {
+    background: var(--primary-soft);
+    border: 1px solid rgba(31, 120, 255, 0.22);
+    border-radius: var(--radius-sm);
+    padding: 14px 18px;
+    margin-top: 12px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    line-height: 1.75;
+    color: #0A4FBF;
+    overflow-x: auto;
+  }
+  .code-block .line { display: block; white-space: pre; }
+  .code-block .line.prompt::before {
+    content: "$ ";
+    color: var(--primary);
+    opacity: 0.55;
+    font-weight: 600;
+  }
+  .code-block .line.comment {
+    color: var(--ink-soft);
+    font-style: italic;
+  }
+  .code-block .line.comment::before {
+    content: "# ";
+    opacity: 0.5;
+  }
+
+  /* FOOTER */
+  .footer {
+    margin-top: 80px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+  }
+
+  /* CONTROLS */
+  .controls {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 24px;
+  }
+  .controls button {
+    border: 1px solid var(--border);
+    background: var(--white);
+    border-radius: var(--radius-sm);
+    padding: 8px 14px;
+    font-family: 'Outfit', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    cursor: pointer;
+    transition: all .15s ease;
+  }
+  .controls button:hover {
+    border-color: var(--primary);
+    color: var(--primary);
+  }
+
+  @media (max-width: 720px) {
+    .page { padding: 40px 20px 64px; }
+    .doc-title h1 { font-size: 36px; }
+    .summary-bar { grid-template-columns: repeat(2, 1fr); }
+    details.level summary {
+      grid-template-columns: auto 1fr auto auto;
+      grid-template-rows: auto auto;
+      gap: 12px;
+    }
+    .level-duration { grid-column: 2 / -1; grid-row: 2; }
+    .edit-btn { grid-row: 1; grid-column: 3; }
+    .chevron { grid-row: 1; grid-column: 4; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="mark">
+      <img src="data:image/png;base64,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" alt="Offbound logo">
+    </div>
+    <div class="crumb"><strong>Offbound</strong> &nbsp;/&nbsp; Skool &nbsp;/&nbsp; Masterclass Claude</div>
+    <div class="meta">
+      <span>Plan de tournage</span>
+      <span>v1 · Mai 2026</span>
+    </div>
+  </div>
+
+  <!-- DOC TITLE -->
+  <div class="doc-title">
+    <div class="kicker">Folder Skool</div>
+    <h1>Masterclass <span class="accent">Claude</span></h1>
+    <p class="lead">Plan détaillé du folder Claude. Pour chaque niveau : les axes couverts dans la vidéo, les démos clés et la logique pédagogique. Pas de texte mot pour mot, juste la structure dans le bon ordre.</p>
+  </div>
+
+  <!-- SUMMARY BAR -->
+  <div class="summary-bar">
+    <div class="cell">
+      <div class="label">Niveaux</div>
+      <div class="value">3 <small>vidéos</small></div>
+    </div>
+    <div class="cell">
+      <div class="label">Durée totale</div>
+      <div class="value">~25 <small>min</small></div>
+    </div>
+    <div class="cell">
+      <div class="label">Format</div>
+      <div class="value">Démo <small>+ face caméra</small></div>
+    </div>
+    <div class="cell">
+      <div class="label">Niveau client</div>
+      <div class="value">Débutant <small>→ avancé</small></div>
+    </div>
+  </div>
+
+  <!-- INTRO -->
+  <div class="intro-block">
+    <h2>Logique pédagogique</h2>
+    <p>On construit l'écosystème de la base au plus avancé. Le client doit ressentir que Claude Code n'est pas "le meilleur outil", c'est juste un outil parmi 6 dans l'écosystème. Chacun a son terrain.</p>
+    <p>À chaque niveau, on respecte trois règles : démo réelle à l'écran (pas de théorie pure), un cas d'usage que le client peut refaire dans la semaine, et le prompt utilisé donné en clair (template Notion centralisé).</p>
+  </div>
+
+  <!-- CONTROLS -->
+  <div class="controls">
+    <button onclick="document.querySelectorAll('details.level').forEach(d => d.open = true)">Tout ouvrir</button>
+    <button onclick="document.querySelectorAll('details.level').forEach(d => d.open = false)">Tout fermer</button>
+  </div>
+
+  <!-- LEVELS -->
+  <div class="levels">
+
+    <!-- NIVEAU 1 -->
+    <details class="level" open>
+      <summary>
+        <div class="level-num">01</div>
+        <div class="level-title">L'écosystème Claude</div>
+        <div class="level-duration">10 min</div>
+        <div class="chevron"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6l4 4 4-4"/></svg></div>
+      </summary>
+      <div class="level-body"><div class="body-inner">
+
+        <div class="video-link">
+          <div class="left">
+            <div class="play-icon">
+              <svg viewBox="0 0 12 12" fill="currentColor"><polygon points="2,0 12,6 2,12"/></svg>
+            </div>
+            <div>
+              <div class="label">Vidéo tournée</div>
+              <div class="platform">Loom · Module d'intro Claude</div>
+            </div>
+          </div>
+          <a class="btn" href="https://www.loom.com/share/f7c1c3818966421cb1ef2adf8ded30df" target="_blank" rel="noopener">Regarder</a>
+        </div>
+
+        <div class="block">
+          <div class="block-label">Ouverture</div>
+          <ul>
+            <li>Annoncer qu'avant de rentrer dans les outils, on pose la carte de l'écosystème</li>
+            <li>Le piège : utiliser le mauvais outil sur la mauvaise tâche, perdre du temps</li>
+            <li>Engagement : à la fin de la vidéo tu sais quoi utiliser, quand, et pourquoi Claude plutôt qu'un autre</li>
+          </ul>
+        </div>
+
+        <div class="block">
+          <div class="block-label">L'approche : Claude comme assistant, pas comme remplaçant</div>
+          <ul>
+            <li>L'objectif principal : gagner du temps sur les tâches répétitives, pénibles, qui te bouffent</li>
+            <li>Mauvais réflexe : tout déléguer à l'IA. Bon réflexe : utiliser l'IA comme un assistant, garder la décision et l'orientation</li>
+            <li>Pour ceux qui ne sont pas à l'aise avec l'IA : commencer par le site web et l'application. Point. Rien d'autre.</li>
+            <li>Une fois à l'aise sur le web, on monte progressivement : MCP, projets, extension, puis Claude Code si vraiment besoin</li>
+            <li>Tout implémenter d'un coup = se noyer, avoir peur, ne plus rien faire. À éviter absolument</li>
+          </ul>
+        </div>
+
+        <div class="block">
+          <div class="block-label">Qui est Claude</div>
+          <ul>
+            <li>Claude est développé par Anthropic, boîte américaine fondée par d'anciens d'OpenAI</li>
+            <li>Concurrent direct de ChatGPT et de Gemini</li>
+            <li>Différenciants : meilleure rédaction longue, ton plus naturel, raisonnement plus rigoureux</li>
+            <li>Ce qui change la donne, ce n'est pas le modèle seul, c'est tout l'écosystème autour</li>
+          </ul>
+        </div>
+
+        <div class="block">
+          <div class="block-label">Pourquoi je l'utilise au quotidien (angle perso)</div>
+          <p class="compare-intro">J'ai testé tous les concurrents : ChatGPT, Gemini, Codex, Gemini CLI. Tous sont bons. Voici les trois raisons concrètes pour lesquelles je reste sur Claude.</p>
+
+          <div class="compare-grid">
+
+            <div class="compare-card">
+              <span class="kick">01 · Rédaction</span>
+              <h4>Style long, ton naturel par défaut</h4>
+              <div class="body-text">
+                Sur les textes longs (emails, posts LinkedIn, briefs, propositions), Claude rend du naturel sans qu'on ait à le pousser. ChatGPT garde son tic "It's not X, it's Y" même en français, reconnaissable au premier coup d'œil. Gemini reste plus formel, plus lourd, plus corporate.
+              </div>
+              <div class="verdict">Pour un écrit qui va sortir publiquement, Claude demande moins de retouches.</div>
+            </div>
+
+            <div class="compare-card">
+              <span class="kick">02 · Workflow</span>
+              <h4>Projets et artefacts plus aboutis</h4>
+              <div class="body-text">
+                Les projets te font fixer ton offre, ton ICP et ton ton une seule fois, puis chaque conversation hérite du contexte. Les artefacts (calculatrice, comparateur, mini-app HTML) sortent en 30 secondes, prêts à montrer en call. ChatGPT a copié ces deux features mais l'exécution reste plus fluide chez Claude.
+              </div>
+              <div class="verdict">C'est ce qui fait gagner le plus de temps au quotidien.</div>
+            </div>
+
+            <div class="compare-card">
+              <span class="kick">03 · Automatisation</span>
+              <h4>Claude Code + Cursor</h4>
+              <div class="body-text">
+                J'ai testé Codex (OpenAI) et Gemini CLI (Google). Sur la manipulation de fichiers, l'exécution longue et les workflows complexes, Claude Code reste plus fiable. Couplé à Cursor (IDE), tu accèdes en plus aux autres LLM dans le même outil, sans changer d'environnement.
+              </div>
+              <div class="verdict">Le combo le plus solide pour aller au-delà du chat.</div>
+            </div>
+
+          </div>
+
+          <div class="compare-conclusion">
+            Sur mes critères, <strong>Claude reste le meilleur compromis</strong>. C'est pour ça qu'on présente Claude dans ce module. On pourra faire des modules dédiés à ChatGPT ou Gemini plus tard si le besoin se confirme côté membres.
+          </div>
+        </div>
+
+        <div class="block">
+          <div class="block-label">Où Claude existe : les 4 surfaces d'accès</div>
+          <div class="chip-grid">
+            <div class="chip">
+              <div class="chip-title">Site web</div>
+              <div class="chip-desc">claude.ai · ta porte d'entrée principale, depuis n'importe quel navigateur</div>
+            </div>
+            <div class="chip">
+              <div class="chip-title">App desktop</div>
+              <div class="chip-desc">Mac &amp; Windows · même chose que le web, en natif, plus rapide à ouvrir</div>
+            </div>
+            <div class="chip">
+              <div class="chip-title">Extension Chrome</div>
+              <div class="chip-desc">Claude lit la page que tu as à l'écran · couvert au niveau 2</div>
+            </div>
+            <div class="chip">
+              <div class="chip-title">Claude Code</div>
+              <div class="chip-desc">version "pro" pour automatiser, via Cursor · détaillé au niveau 3</div>
+            </div>
+          </div>
+          <p style="margin-top:12px; font-size:13.5px; color:var(--ink-soft);">Reco : installer le site en favori + l'app desktop + l'extension Chrome. Trois étapes faites une fois, utiles tous les jours.</p>
+        </div>
+
+        <div class="block">
+          <div class="block-label">Migrer depuis ChatGPT (pour ceux qui switchent)</div>
+          <p style="margin-bottom:14px; font-size:13.5px; color:var(--ink-soft);">La migration est plus simple qu'on ne croit. Trois étapes à montrer en démo rapide.</p>
+          <div class="step-cards">
+            <div class="step-card">
+              <div class="step-num">1</div>
+              <div class="step-title">Recréer tes Custom Instructions</div>
+              <div class="step-desc">Dans Claude → Settings → Profile. Tu remets le contexte que tu avais déjà dans ChatGPT : qui tu es, comment tu veux qu'on te parle, format de sortie préféré.</div>
+            </div>
+            <div class="step-card">
+              <div class="step-num">2</div>
+              <div class="step-title">Récupérer tes données ChatGPT</div>
+              <div class="step-desc">Dans ChatGPT → Settings → Data Controls → Export data. Tu reçois un zip par email avec tout ton historique.</div>
+            </div>
+            <div class="step-card">
+              <div class="step-num">3</div>
+              <div class="step-title">Recharger le contexte clé dans Claude</div>
+              <div class="step-desc">Créer un projet Claude et y déposer les conversations clés ou des fiches résumées. Pas besoin de tout migrer, juste l'essentiel.</div>
+            </div>
+          </div>
+          <div class="callout" style="margin-top:14px;">
+            <strong>Astuce :</strong> ne pas chercher à recopier 2 ans d'historique. Reprendre les 5 à 10 contextes vraiment utiles suffit. À cocher aussi dans Claude : modèle par défaut (Sonnet pour la rapidité, Opus pour les sujets complexes), mémoire activée si dispo, MCP à brancher au niveau 2.
+          </div>
+        </div>
+
+        <div class="block">
+          <div class="block-label">Les 3 modules du folder</div>
+          <div class="demo-grid cols-3">
+            <div class="demo-card">
+              <div class="demo-title">1 · L'écosystème Claude</div>
+              <div class="demo-desc">vue d'ensemble · cette vidéo · présentation de Claude, de l'app et des outils qui existent</div>
+            </div>
+            <div class="demo-card">
+              <div class="demo-title">2 · Claude classique, MCP &amp; extension Chrome</div>
+              <div class="demo-desc">démo pratique · comment connecter Claude à tes outils et utiliser l'extension</div>
+            </div>
+            <div class="demo-card">
+              <div class="demo-title">3 · Claude Code + Cursor</div>
+              <div class="demo-desc">à venir · l'outil pro pour automatiser et aller plus loin</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="block">
+          <div class="block-label">Le piège à éviter</div>
+          <ul>
+            <li>Claude Code n'est PAS l'aboutissement obligatoire</li>
+            <li>70% des usages quotidiens passent par Claude classique. C'est volontaire, pas un défaut</li>
+            <li>Analogie avec Weavy du folder précédent : pas un remplaçant, un complément. On sort l'outil pro quand on en a vraiment besoin</li>
+          </ul>
+        </div>
+
+        <div class="block">
+          <div class="block-label">Visuels utilisés dans la vidéo</div>
+          <ul>
+            <li>Slide "carte de l'écosystème" : 6 cases numérotées, 1 mot-clé par case, charte Offbound</li>
+            <li>Slide "4 surfaces d'accès" : web / app / extension / Code, avec icônes</li>
+            <li>Démo migration ChatGPT → Claude : 30-45 sec à l'écran, screen recording des 3 étapes</li>
+            <li>Onglet claude.ai déjà ouvert pour la transition</li>
+          </ul>
+        </div>
+
+        <div class="callout"><strong>CTA fin de vidéo :</strong> "Avant de passer au niveau 2, fais 3 choses : ouvre claude.ai et crée ton compte, installe l'app desktop, ajoute l'extension Chrome. C'est ton point de départ pour tout le reste du module. Si tu débutes en IA, reste sur ces 3 surfaces pendant 2-3 semaines avant de monter."</div>
+
+      </div></div>
+    </details>
+
+    <!-- NIVEAU 2 -->
+    <details class="level">
+      <summary>
+        <div class="level-num">02</div>
+        <div class="level-title">Claude classique, MCP et extension Chrome</div>
+        <div class="level-duration">5 - 6 min</div>
+        <div class="chevron"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6l4 4 4-4"/></svg></div>
+      </summary>
+      <div class="level-body"><div class="body-inner">
+
+        <div class="video-link">
+          <div class="left">
+            <div class="play-icon">
+              <svg viewBox="0 0 12 12" fill="currentColor"><polygon points="2,0 12,6 2,12"/></svg>
+            </div>
+            <div>
+              <div class="label">Vidéo tournée</div>
+              <div class="platform">Loom · MCP + autorisations + extension Chrome</div>
+            </div>
+          </div>
+          <a class="btn" href="https://www.loom.com/share/203426f2946140d3b44bf821e0e12977" target="_blank" rel="noopener">Regarder</a>
+        </div>
+
+        <div class="block">
+          <div class="block-label">Ouverture</div>
+          <ul>
+            <li>Rappel niveau 1 : on attaque la première porte, l'interface web</li>
+            <li>L'enjeu : faire en sorte que Claude connaisse ton contexte sans copier-coller permanent</li>
+          </ul>
+        </div>
+
+        <div class="block">
+          <div class="block-label">Claude classique en usage normal (1 min)</div>
+          <ul>
+            <li>Poser une question, formuler un prompt propre</li>
+            <li>Choix du modèle (Opus pour raisonnement, Sonnet pour rapidité)</li>
+            <li>Habitudes utiles : tags &lt;contexte&gt;, format de sortie demandé</li>
+          </ul>
+        </div>
+
+        <div class="block">
+          <div class="block-label">C'est quoi un MCP</div>
+          <ul>
+            <li>Un connecteur entre Claude et un outil externe</li>
+            <li>Permet à Claude de lire et d'écrire dans tes outils sans copier-coller</li>
+            <li>Liste des MCP utiles pour un CEO d'agence : Notion, Gmail, Calendar, Slack, Drive</li>
+          </ul>
+        </div>
+
+        <div class="block">
+          <div class="block-label">Démo en direct : brancher le MCP Notion</div>
+          <ul>
+            <li>Aller dans les Settings de Claude, section Connecteurs</li>
+            <li>Autoriser l'accès aux pages choisies (sécurité)</li>
+            <li>Test rapide : "Claude, liste-moi les pages auxquelles tu as accès"</li>
+          </ul>
+        </div>
+
+        <div class="block">
+          <div class="block-label">3 cas d'usage à filmer</div>
+          <div class="demo-grid cols-3">
+            <div class="demo-card">
+              <div class="demo-title">Récap client</div>
+              <div class="demo-desc">"Va chercher mes notes sur le client X et fais-moi un récap structuré"</div>
+            </div>
+            <div class="demo-card">
+              <div class="demo-title">Hooks LinkedIn alignés ICP</div>
+              <div class="demo-desc">"Lis ma fiche ICP et écris-moi 3 hooks LinkedIn alignés dessus"</div>
+            </div>
+            <div class="demo-card">
+              <div class="demo-title">Synthèse de meetings</div>
+              <div class="demo-desc">"Compare mes deux dernières meeting notes et sors-moi les sujets récurrents"</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="block">
+          <div class="block-label">Visuels utilisés dans la vidéo</div>
+          <ul>
+            <li>Une fiche client Notion factice pour la démo (pas de vraie donnée)</li>
+            <li>Une fiche ICP type</li>
+          </ul>
+        </div>
+
+        <div class="block">
+          <div class="block-label">Extension Chrome Claude (mention dans la vidéo)</div>
+          <p style="margin-bottom:12px; font-size:13.5px; color:var(--ink-soft);">Pas de tuto dédié. Juste montrer que ça existe et donner des exemples concrets. C'est une extension Chrome qui permet à Claude de lire la page que tu as à l'écran sans copier-coller.</p>
+          <div class="demo-grid">
+            <div class="demo-card">
+              <div class="demo-title">Trier ses mails rapidement</div>
+              <div class="demo-desc">demander à Claude de regarder une boîte mail et identifier ce qui demande action immédiate vs le reste</div>
+            </div>
+            <div class="demo-card">
+              <div class="demo-title">Résumer un profil LinkedIn</div>
+              <div class="demo-desc">"Résume ce profil et propose-moi une accroche de cold email adaptée"</div>
+            </div>
+            <div class="demo-card">
+              <div class="demo-title">Comparer une page tarif</div>
+              <div class="demo-desc">"Compare cette page avec la mienne, et dis-moi mes 3 angles différenciants"</div>
+            </div>
+            <div class="demo-card">
+              <div class="demo-title">Décortiquer un post viral</div>
+              <div class="demo-desc">"Analyse la structure du hook et la mécanique d'engagement de ce post"</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="callout"><strong>CTA fin de vidéo :</strong> "Branche au moins Notion dans tes MCP cette semaine, et installe l'extension Chrome. Pour les autres MCP (Gmail, Slack, Calendar), c'est la même logique."</div>
+
+      </div></div>
+    </details>
+
+    <!-- NIVEAU 3 -->
+    <details class="level">
+      <summary>
+        <div class="level-num">03</div>
+        <div class="level-title">Claude Code + Cursor (la finalité)</div>
+        <div class="level-duration">8 - 10 min</div>
+        <div class="chevron"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6l4 4 4-4"/></svg></div>
+      </summary>
+      <div class="level-body"><div class="body-inner">
+
+        <div class="block">
+          <div class="block-label">Ouverture</div>
+          <ul>
+            <li>Recadrer dès le début : Claude Code n'est PAS un upgrade obligatoire</li>
+            <li>C'est un outil complémentaire pour les tâches qui demandent de l'exécution : créer des fichiers, lancer des process, automatiser</li>
+            <li>Tu n'as pas besoin d'être développeur, mais accepte une courbe d'apprentissage de quelques heures</li>
+            <li>Annoncer : ici on ne fait pas l'installation pas à pas. Une ressource Notion dédiée la couvre de A à Z. Cette vidéo sert à comprendre ce que ça permet de faire, pas à l'installer</li>
+          </ul>
+        </div>
+
+        <div class="block">
+          <div class="block-label">C'est quoi Claude Code</div>
+          <ul>
+            <li>Une version de Claude qui tourne dans un terminal ou un IDE</li>
+            <li>Peut lire et écrire dans tes fichiers locaux, lancer des commandes, automatiser des process complets</li>
+            <li>L'outil sur lequel ce module entier a été préparé</li>
+          </ul>
+        </div>
+
+        <div class="block">
+          <div class="block-label">Ma stack : Claude Code + Cursor</div>
+          <ul>
+            <li>Pourquoi Cursor : l'interface "terminal nu" de Claude Code est intimidante au début. Cursor est un IDE moderne qui intègre Claude Code dans un environnement visuel confortable</li>
+            <li>Bonus Cursor : accès à toutes les autres LLM (Anthropic, Google, OpenAI, Grok) en local, dans le même outil</li>
+            <li>Pourquoi cette stack et pas Codex ou Gemini CLI : j'ai testé les 3, Claude Code + Cursor reste le combo le plus solide à date sur mes usages (rédaction, automatisation, manipulation de fichiers)</li>
+          </ul>
+        </div>
+
+        <div class="block">
+          <div class="block-label">Coût (à annoncer clairement)</div>
+          <div class="chip-grid cols-3">
+            <div class="chip">
+              <div class="chip-title">Claude Code</div>
+              <div class="chip-desc">20$/mois · Anthropic</div>
+            </div>
+            <div class="chip">
+              <div class="chip-title">Cursor</div>
+              <div class="chip-desc">20€/mois · optionnel</div>
+            </div>
+            <div class="chip">
+              <div class="chip-title">Total stack</div>
+              <div class="chip-desc">environ 40€/mois si complète</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="block">
+          <div class="block-label">Les commandes à connaître (à donner à l'écran, pas à dérouler en live)</div>
+          <p>Préciser que ces commandes seront copiées dans la ressource Notion liée à cette vidéo. Inutile de les taper en direct, on les montre juste pour démystifier.</p>
+          <div class="code-block">
+            <span class="line comment">Installation de Claude Code (une seule fois sur la machine)</span>
+            <span class="line prompt">npm install -g @anthropic-ai/claude-code</span>
+            <span class="line comment">Lancer Claude Code dans le dossier courant</span>
+            <span class="line prompt">claude</span>
+            <span class="line comment">Mettre à jour Claude Code</span>
+            <span class="line prompt">claude update</span>
+          </div>
+        </div>
+
+        <div class="block">
+          <div class="block-label">Les prérequis à dire au passage</div>
+          <div class="chip-grid">
+            <div class="chip">
+              <div class="chip-title">Node.js 20+</div>
+              <div class="chip-desc">lien dans la ressource Notion</div>
+            </div>
+            <div class="chip">
+              <div class="chip-title">Git</div>
+              <div class="chip-desc">déjà présent sur Mac, à installer sur Windows</div>
+            </div>
+            <div class="chip">
+              <div class="chip-title">Compte Anthropic</div>
+              <div class="chip-desc">abonnement Claude Pro ou Max</div>
+            </div>
+            <div class="chip">
+              <div class="chip-title">Cursor</div>
+              <div class="chip-desc">cursor.com · optionnel mais recommandé</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="block">
+          <div class="block-label">4 démos concrètes à filmer</div>
+          <div class="demo-grid">
+            <div class="demo-card">
+              <div class="demo-title">Génération de carrousel</div>
+              <div class="demo-desc">partir d'un HTML, sortir 8 PNG prêts pour Instagram (teaser du folder suivant)</div>
+            </div>
+            <div class="demo-card">
+              <div class="demo-title">Batch cold emails</div>
+              <div class="demo-desc">50 emails personnalisés à partir d'un CSV de leads</div>
+            </div>
+            <div class="demo-card">
+              <div class="demo-title">Refactor d'une base de prompts</div>
+              <div class="demo-desc">nettoyer, dédupliquer, structurer 100+ prompts dans un dossier</div>
+            </div>
+            <div class="demo-card">
+              <div class="demo-title">Connexion à ses propres skills</div>
+              <div class="demo-desc">activer des skills custom (memory, agents) pour démultiplier les usages</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="block">
+          <div class="block-label">Exemple de commande utilisée pendant une démo</div>
+          <div class="code-block">
+            <span class="line comment">Dans le dossier carrousel, lancer Claude Code</span>
+            <span class="line prompt">claude</span>
+            <span class="line comment">Puis taper dans Claude Code</span>
+            <span class="line">exporte</span>
+          </div>
+        </div>
+
+        <div class="block">
+          <div class="block-label">Notes de tournage</div>
+          <ul>
+            <li>Couper tous les temps de chargement et d'installation au montage</li>
+            <li>Ne pas montrer de terminal nu plus de 10 secondes, toujours dans Cursor</li>
+            <li>Préciser à chaque démo : "ça peut tourner en arrière-plan pendant que tu fais autre chose"</li>
+            <li>Renvoyer vers la ressource Notion dédiée à chaque commande affichée</li>
+          </ul>
+        </div>
+
+        <div class="callout"><strong>CTA fin de vidéo :</strong> "Si tu veux installer la stack chez toi, ouvre la ressource Notion liée à cette vidéo : tout est expliqué étape par étape, prérequis compris. Et le folder suivant te montre l'application concrète : générer tes carrousels Instagram et LinkedIn directement depuis Claude Code."</div>
+
+      </div></div>
+    </details>
+
+  </div>
+
+  <!-- FOOTER -->
+  <div class="footer">
+    <div>Offbound · Masterclass Claude</div>
+    <div>Plan de tournage v1</div>
+  </div>
+
+</div>
+
+<!-- SAVE INDICATOR -->
+<div class="save-indicator" id="save-indicator">Modifications enregistrées</div>
+
+<!-- EDIT MODE SCRIPT -->
+<script>
+(function() {
+  // Bump la version à chaque update significatif du HTML source
+  // Toute sauvegarde locale de version différente sera effacée au chargement
+  const DOC_VERSION = '2026-05-26-v7';
+  const STORAGE_PREFIX = 'offbound-mc-level-';
+  const VERSION_KEY = 'offbound-mc-doc-version';
+
+  // Si la version stockée ne correspond pas à la version du HTML, on purge
+  const savedVersion = localStorage.getItem(VERSION_KEY);
+  if (savedVersion !== DOC_VERSION) {
+    Object.keys(localStorage)
+      .filter(k => k.startsWith(STORAGE_PREFIX))
+      .forEach(k => localStorage.removeItem(k));
+    localStorage.setItem(VERSION_KEY, DOC_VERSION);
+  }
+
+  const indicator = document.getElementById('save-indicator');
+  let indicatorTimer;
+
+  const flashIndicator = (text) => {
+    indicator.textContent = text || 'Modifications enregistrées';
+    indicator.classList.add('visible');
+    clearTimeout(indicatorTimer);
+    indicatorTimer = setTimeout(() => indicator.classList.remove('visible'), 1600);
+  };
+
+  const editSvg = '<svg class="icon-edit" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M11.5 1.5l3 3-9 9H2.5v-3l9-9z"/><path d="M10 3l3 3"/></svg>';
+  const saveSvg = '<svg class="icon-save" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5l3.5 3.5L13 4.5"/></svg>';
+
+  document.querySelectorAll('details.level').forEach((level, idx) => {
+    const summary = level.querySelector('summary');
+    const body = level.querySelector('.body-inner');
+    const duration = summary.querySelector('.level-duration');
+    const storageKey = STORAGE_PREFIX + idx;
+
+    // Restore saved content
+    const saved = localStorage.getItem(storageKey);
+    if (saved) body.innerHTML = saved;
+
+    // Inject edit button before the duration label
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'edit-btn';
+    btn.setAttribute('aria-label', 'Modifier ce niveau');
+    btn.setAttribute('title', 'Modifier ce niveau');
+    btn.innerHTML = editSvg + saveSvg;
+    summary.insertBefore(btn, duration);
+
+    const enterEdit = () => {
+      if (!level.open) level.open = true;
+      body.setAttribute('contenteditable', 'true');
+      body.classList.add('editing');
+      btn.classList.add('saving');
+      btn.setAttribute('title', 'Enregistrer');
+      setTimeout(() => body.focus(), 0);
+    };
+
+    const exitEdit = (silent) => {
+      body.setAttribute('contenteditable', 'false');
+      body.classList.remove('editing');
+      btn.classList.remove('saving');
+      btn.setAttribute('title', 'Modifier ce niveau');
+      localStorage.setItem(storageKey, body.innerHTML);
+      if (!silent) flashIndicator('Modifications enregistrées');
+    };
+
+    btn.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      if (body.classList.contains('editing')) {
+        exitEdit();
+      } else {
+        enterEdit();
+      }
+    });
+
+    body.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && body.classList.contains('editing')) {
+        exitEdit();
+      }
+    });
+  });
+
+})();
+</script>
+
+</body>
+</html>
